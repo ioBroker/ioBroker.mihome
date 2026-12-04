@@ -125,6 +125,7 @@
       }
     },
     "mode": "daemon",
+    "declareUsedResources": true,
     "platform": "Javascript/Node.js",
     "loglevel": "info",
     "keywords": [

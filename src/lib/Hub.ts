@@ -133,6 +133,7 @@ export class Hub extends EventEmitter<HubEvents> {
         if (!this.socket) {
             return;
         }
+        this.emit('listening', this.socket.address());
         this.socket.setBroadcast(true);
         this.socket.setMulticastTTL(128);
         try {
