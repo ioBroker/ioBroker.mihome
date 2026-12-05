@@ -70,6 +70,8 @@ export interface HubEvents {
     device: [sensor: Sensor, name?: string];
     data: [sid: string, type: string, data: SensorStates];
     browse: [info: { ip: string }];
+    /** The UDP socket is bound */
+    listening: [address: { address: string; port: number }];
 }
 
 export type SensorConstructor = new (sid: string, ip: string, hub: Hub, model: string, options?: HubOptions) => Sensor;

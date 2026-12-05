@@ -158,6 +158,9 @@ The following list does not claim to be complete:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) The used UDP port is reported to js-controller 8, which warns when a port is used twice
+
 ### 2.0.2 (2026-11-21)
 * (@GermanBluefox) Raised the minimal admin version to 7.6.17
 * (@GermanBluefox) Added Ukrainian translations

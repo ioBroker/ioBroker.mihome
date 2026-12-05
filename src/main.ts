@@ -11,6 +11,7 @@ import { Hub } from './lib/Hub';
 import { Devices } from './lib/devices';
 import type { Sensor } from './lib/Sensors/Sensor';
 import type { SensorStates } from './lib/types';
+import { registerUsedResource } from './lib/usedResources';
 
 /** Objects that are created for the devices of a gateway */
 type DeviceObject = ioBroker.StateObject | ioBroker.ChannelObject;
@@ -339,6 +340,9 @@ class MihomeAdapter extends utils.Adapter {
         });
         this.hub.on('warning', msg => this.log.warn(msg));
         this.hub.on('debug', msg => this.log.debug(msg));
+        this.hub.on('listening', address => {
+            void registerUsedResource(this, 'udpPort', { port: address.port, bind: address.address });
+        });
         this.hub.on('error', error => {
             this.log.error(typeof error === 'string' ? error : error.message);
             this.stopMihome();
