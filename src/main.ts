@@ -373,6 +373,11 @@ class MihomeAdapter extends utils.Adapter {
                     this.createDeviceObjects(device, name);
                 } else {
                     this.log.debug(`known device: ${device.sid}(${device.type})`);
+                    // create states that were added in newer versions of the adapter
+                    const dev = Object.keys(Devices).find(key => Devices[key].type === device.type);
+                    if (dev && Object.keys(Devices[dev].states).some(attr => !this.objects[`${id}.${attr}`])) {
+                        this.createDeviceObjects(device, name);
+                    }
                 }
             }
         });

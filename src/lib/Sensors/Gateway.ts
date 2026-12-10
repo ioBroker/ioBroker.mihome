@@ -102,6 +102,7 @@ export class Gateway extends Sensor {
         if (!this.connected) {
             this.connected = true;
             obj.connected = this.connected;
+            obj.unreachable = !this.connected;
             newData = true;
         }
         // Start timeout to detect disconnect
@@ -111,12 +112,14 @@ export class Gateway extends Sensor {
             // In case of network issue. set heartbeat timeout to 130s
             this.timeout = this.setTimer(() => {
                 this.timeout = null;
-                this.hub.emit('data', this.sid, this.type, { connected: false });
+                this.connected = false;
+                this.hub.emit('data', this.sid, this.className, { connected: false, unreachable: true });
             }, 130000);
         } else {
             this.timeout = this.setTimer(() => {
                 this.timeout = null;
-                this.hub.emit('data', this.sid, this.type, { connected: false });
+                this.connected = false;
+                this.hub.emit('data', this.sid, this.className, { connected: false, unreachable: true });
             }, 20000);
         }
         if (data.rgb !== undefined) {
