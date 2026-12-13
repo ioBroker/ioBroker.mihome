@@ -158,6 +158,9 @@ The following list does not claim to be complete:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Corrected roles of battery states to `value.battery` (#316)
+
 ### 2.0.3 (2026-12-05)
 * (@GermanBluefox) The used UDP port is reported to js-controller 8, which warns when a port is used twice
 

@@ -274,6 +274,22 @@ class MihomeAdapter extends utils.Adapter {
         const list = await this.getForeignObjectsAsync(`${this.namespace}.devices.*`);
         void this.subscribeStates('devices.*');
         this.objects = list;
+
+        // migrate the invalid battery roles of older versions
+        let migrated = 0;
+        for (const [id, obj] of Object.entries(this.objects)) {
+            if (
+                obj?.type === 'state' &&
+                (obj.common.role === 'battery.voltage' || obj.common.role === 'battery.percent')
+            ) {
+                obj.common.role = 'value.battery';
+                await this.extendForeignObjectAsync(id, { common: { role: 'value.battery' } });
+                migrated++;
+            }
+        }
+        if (migrated) {
+            this.log.info(`Migrated role of ${migrated} battery states to "value.battery"`);
+        }
     }
 
     private disconnected(): void {

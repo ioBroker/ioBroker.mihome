@@ -18,7 +18,7 @@ import type { DeviceDefinition } from './types';
 const states: Record<string, ioBroker.StateCommon> = {
     voltage: {
         name: 'Battery voltage',
-        role: 'battery.voltage',
+        role: 'value.battery',
         write: false,
         read: true,
         type: 'number',
@@ -28,7 +28,7 @@ const states: Record<string, ioBroker.StateCommon> = {
     },
     percent: {
         name: 'Battery percent',
-        role: 'battery.percent',
+        role: 'value.battery',
         write: false,
         read: true,
         type: 'number',
