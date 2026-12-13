@@ -1,4 +1,9 @@
 # Older changes
+## 1.4.0 (2022-03-10)
+* (drtsb) Added two new aqara devices and some missing icons
+* (VLGorskij) fixed the error messages for some states
+* (Apollon77) Catch some errors reported by Sentry and users
+
 ## 1.3.7 (2021-01-22)
 * (Apollon77) Prevent a crash case (Sentry IOBROKER-MIHOME-A)
 

@@ -158,7 +158,7 @@ The following list does not claim to be complete:
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 2.0.4 (2026-12-13)
 * (@GermanBluefox) Corrected roles of battery states to `value.battery` (#316)
 
 ### 2.0.3 (2026-12-05)
@@ -176,11 +176,6 @@ The following list does not claim to be complete:
 * (@GermanBluefox) __Breaking:__ Node.js >= 22, js-controller >= 6.0.11 and admin >= 7 are required now
 * (@GermanBluefox) The reports of the curtain are no longer written into a `state` object that does not exist
 * (@GermanBluefox) Fixed the `open`, `close` and `stop` states of the curtain: the reported status was never evaluated
-
-### 1.4.0 (2022-03-10)
-* (drtsb) Added two new aqara devices and some missing icons
-* (VLGorskij) fixed the error messages for some states
-* (Apollon77) Catch some errors reported by Sentry and users
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
