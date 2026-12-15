@@ -159,6 +159,7 @@ The following list does not claim to be complete:
 
 ## Changelog
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) Fixed issues reported by the repository checker: admin >= 7.6.20 is required now
 * (@GermanBluefox) Added state 'unreachable' with role 'indicator.maintenance.unreach' for gateways (#314)
 * (@GermanBluefox) Fixed the crash (`EADDRINUSE`) when the instance settings are opened: the gateway search of the key table runs only once, even with several rows, and the port is no longer taken as text (`9898` + 1 became `98981`)
 
