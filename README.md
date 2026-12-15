@@ -160,6 +160,7 @@ The following list does not claim to be complete:
 ## Changelog
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Added state 'unreachable' with role 'indicator.maintenance.unreach' for gateways (#314)
+* (@GermanBluefox) Fixed the crash (`EADDRINUSE`) when the instance settings are opened: the gateway search of the key table runs only once, even with several rows, and the port is no longer taken as text (`9898` + 1 became `98981`)
 
 ### 2.0.4 (2026-12-13)
 * (@GermanBluefox) Corrected roles of battery states to `value.battery` (#316)

@@ -95,8 +95,7 @@
                             "title": "IP Address",
                             "width": "40%",
                             "command": "browse",
-                            "jsonData": "{\"port\": ${data.port}, \"bind\": \"${data.bind}\"}",
-                            "alsoDependsOn": ["port", "bind"],
+                            "jsonData": "{\"port\": \"${globalData.port}\", \"bind\": \"${globalData.bind}\"}",
                             "freeSolo": true
                         },
                         {
