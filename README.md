@@ -159,6 +159,7 @@ The following list does not claim to be complete:
 
 ## Changelog
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) Fixed issues reported by the repository checker: admin >= 7.6.20 is required now
 * (@GermanBluefox) Added state 'unreachable' with role 'indicator.maintenance.unreach' for gateways (#314)
 
 ### 2.0.4 (2026-12-13)

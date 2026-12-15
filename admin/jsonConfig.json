@@ -12,9 +12,11 @@
                     "style": {
                         "width": "64px"
                     },
+                    "xs": 12,
                     "sm": 12,
                     "md": 2,
-                    "lg": 1
+                    "lg": 1,
+                    "xl": 1
                 },
                 "bind": {
                     "type": "ip",
@@ -22,18 +24,22 @@
                     "listenOnAllPorts": true,
                     "onlyIp4": true,
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "port": {
                     "type": "number",
                     "label": "ioBroker Port",
                     "min": 1,
                     "max": 65535,
+                    "xs": 12,
                     "sm": 12,
                     "md": 3,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "heartbeatTimeout": {
                     "type": "number",
@@ -41,43 +47,53 @@
                     "min": 0,
                     "max": 120000,
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "restartInterval": {
                     "type": "number",
                     "label": "Re-connection interval (ms)",
                     "min": 1000,
                     "max": 120000,
+                    "xs": 12,
                     "sm": 12,
                     "md": 3,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "key": {
                     "type": "text",
                     "label": "Default Gateway Key",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "interval": {
                     "type": "number",
                     "label": "Double key interval (ms)",
                     "min": 0,
                     "max": 9000,
+                    "xs": 12,
                     "sm": 12,
                     "md": 3,
-                    "lg": 2
+                    "lg": 2,
+                    "xl": 2
                 },
                 "mmHg": {
                     "type": "checkbox",
                     "label": "Use mmHg units for pressure",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 }
             }
         },
