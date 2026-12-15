@@ -16,6 +16,21 @@ import { registerUsedResource } from './lib/usedResources';
 /** Objects that are created for the devices of a gateway */
 type DeviceObject = ioBroker.StateObject | ioBroker.ChannelObject;
 
+/** Default UDP port of the gateway communication */
+const DEFAULT_PORT = 9898;
+/** How long the gateway search of the admin dialog collects answers */
+const BROWSE_DURATION = 3000;
+
+/**
+ * Converts a configured port into a number. Old installations and the admin dialog deliver it as string,
+ * and `"9898" + 1` would be the port `98981`. Returns 0 for everything that is not a usable port.
+ * 65535 is excluded, because the gateway search binds the port behind it.
+ */
+function toPort(value: unknown): number {
+    const port = typeof value === 'number' ? value : parseInt(value as string, 10);
+    return Number.isInteger(port) && port > 0 && port < 65535 ? port : 0;
+}
+
 class MihomeAdapter extends utils.Adapter {
     /** All known objects below `<namespace>.devices.` */
     private objects: Record<string, ioBroker.Object> = {};
@@ -29,6 +44,10 @@ class MihomeAdapter extends utils.Adapter {
     private connTimeout: ioBroker.Timeout | undefined = undefined;
     private reconnectTimeout: ioBroker.Timeout | undefined = undefined;
     private browseTimeout: ioBroker.Timeout | undefined = undefined;
+    /** The running gateway search of the admin dialog */
+    private browseHub: Hub | null = null;
+    /** `browse` requests that wait for the running search */
+    private browseRequests: ioBroker.Message[] = [];
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({ ...options, name: 'mihome' });
@@ -47,6 +66,7 @@ class MihomeAdapter extends utils.Adapter {
             this.config.heartbeatTimeout = parseInt(this.config.heartbeatTimeout as unknown as string, 10) || 0;
         }
         this.config.restartInterval = parseInt(this.config.restartInterval as unknown as string, 10) || 30000;
+        this.config.port = toPort(this.config.port) || DEFAULT_PORT;
 
         await this.readObjects();
         this.startMihome();
@@ -82,37 +102,103 @@ class MihomeAdapter extends utils.Adapter {
 
     private onMessage(obj: ioBroker.Message): void {
         if (obj?.command === 'browse') {
-            const message = (obj.message || {}) as { port?: number; bind?: string };
-            let browse: Hub | null = new Hub({
-                port: (message.port || this.config.port) + 1,
-                bind: message.bind || '0.0.0.0',
-                browse: true,
-            });
-            const result: string[] = [];
+            this.browse(obj);
+        }
+    }
 
-            browse.on('browse', data => {
-                if (!result.includes(data.ip)) {
-                    result.push(data.ip);
+    /**
+     * Searches the gateways for the IP column of the key table. The table asks once per row, all at the same
+     * time, so requests that arrive while a search is running wait for its result instead of binding the same
+     * port a second time.
+     */
+    private browse(obj: ioBroker.Message): void {
+        this.browseRequests.push(obj);
+        if (this.browseHub) {
+            return;
+        }
+
+        let message: { port?: unknown; bind?: unknown } = {};
+        if (obj.message && typeof obj.message === 'object') {
+            message = obj.message;
+        } else if (typeof obj.message === 'string') {
+            try {
+                message = JSON.parse(obj.message);
+            } catch {
+                // use the configuration of the instance
+            }
+        }
+        const port = (toPort(message.port) || toPort(this.config.port) || DEFAULT_PORT) + 1;
+        const bind =
+            typeof message.bind === 'string' && message.bind !== 'undefined' && message.bind
+                ? message.bind
+                : this.config.bind || '0.0.0.0';
+
+        const hub = new Hub({ port, bind, browse: true });
+        const result: string[] = [];
+        this.browseHub = hub;
+
+        hub.on('browse', data => {
+            if (!result.includes(data.ip)) {
+                result.push(data.ip);
+            }
+        });
+        hub.on('warning', text => this.log.debug(`Gateway search: ${text}`));
+        hub.on('error', error => {
+            this.log.warn(
+                `Cannot search for gateways on UDP port ${port}: ${typeof error === 'string' ? error : error.message}`,
+            );
+            this.finishBrowse(hub, result);
+        });
+
+        this.browseTimeout = this.setTimeout(() => this.finishBrowse(hub, result), BROWSE_DURATION);
+
+        try {
+            hub.listen();
+        } catch (error) {
+            this.log.warn(`Cannot search for gateways on UDP port ${port}: ${(error as Error).message}`);
+            this.finishBrowse(hub, result);
+        }
+    }
+
+    /** Closes the search and answers every request that waited for it */
+    private finishBrowse(hub: Hub, result: string[]): void {
+        if (this.browseHub !== hub) {
+            return;
+        }
+        this.browseHub = null;
+        this.clearTimeout(this.browseTimeout);
+        this.browseTimeout = undefined;
+
+        const requests = this.browseRequests;
+        this.browseRequests = [];
+
+        const answer = (): void => {
+            for (const request of requests) {
+                if (request.callback) {
+                    this.sendTo(request.from, request.command, result, request.callback);
                 }
-            });
+            }
+        };
 
-            browse.listen();
-
-            this.browseTimeout = this.setTimeout(() => {
-                this.browseTimeout = undefined;
-                browse?.stop(() => {
-                    browse = null;
-                    if (obj.callback) {
-                        this.sendTo(obj.from, obj.command, result, obj.callback);
-                    }
-                });
-            }, 3000);
+        try {
+            hub.stop(answer);
+        } catch {
+            answer();
         }
     }
 
     private onUnload(callback: () => void): void {
         this.clearTimeout(this.browseTimeout);
         this.browseTimeout = undefined;
+        if (this.browseHub) {
+            try {
+                this.browseHub.stop();
+            } catch {
+                // ignore
+            }
+            this.browseHub = null;
+            this.browseRequests = [];
+        }
 
         this.clearTimeout(this.connTimeout);
         this.connTimeout = undefined;

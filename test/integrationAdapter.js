@@ -94,5 +94,29 @@ tests.integration(path.join(__dirname, '..'), {
                 await waitForState(harness, 'mihome.0.info.connection', false, 60000);
             });
         });
+
+        suite('Gateway search of the admin dialog', getHarness => {
+            it('must answer several browse requests at once without crashing', async function () {
+                this.timeout(60000);
+                const harness = getHarness();
+
+                // old installations store the port as string: "9898" + 1 must not become port 98981
+                await harness.changeAdapterConfig('mihome', {
+                    native: { key: 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF', port: '9898' },
+                });
+                await harness.startAdapterAndWait();
+
+                // the key table asks once per row, all at the same time; the row has no `port`, so
+                // the admin cannot build the JSON and sends no message at all
+                const ask = message =>
+                    new Promise(resolve => harness.sendTo('mihome.0', 'browse', message, resolve));
+                const answers = await Promise.all([ask(null), ask({ port: '9898', bind: '0.0.0.0' }), ask(null)]);
+
+                for (const answer of answers) {
+                    assert.ok(Array.isArray(answer), `browse answered ${JSON.stringify(answer)}`);
+                }
+                assert.ok(harness.isAdapterRunning(), 'the adapter terminated');
+            });
+        });
     },
 });

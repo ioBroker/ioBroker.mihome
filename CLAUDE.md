@@ -96,7 +96,10 @@ Always use `this.setTimeout` / `this.clearTimeout` of adapter-core in `main.ts` 
 
 `admin/jsonConfig.json` (`common.adminUI.config = "json"`), translations are the flat `admin/i18n/<lang>.json` files, selected by `"i18n": true`. Three tabs: main settings, the gateway key table (`keys`) and the SID table (`sids`).
 
-The IP column of the key table is an `autocompleteSendTo` on the **`browse`** command: `onMessage()` opens a second, short-lived `Hub` with `browse: true` on `port + 1`, collects the IPs of all answering gateways for 3 seconds and returns them as a plain string array. `freeSolo` keeps manual input possible while the instance is not running. `browse` is the only message command — keep the name and the array answer if it is touched.
+The IP column of the key table is an `autocompleteSendTo` on the **`browse`** command: `browse()` opens a second, short-lived `Hub` with `browse: true` on `port + 1`, collects the IPs of all answering gateways for 3 seconds and returns them as a plain string array. `freeSolo` keeps manual input possible while the instance is not running. `browse` is the only message command — keep the name and the array answer if it is touched.
+
+- The table sends one `browse` per row, all at the same time. Only one search may run: later requests are queued in `browseRequests` and answered with the same result. A second `Hub` on the same port fails with `EADDRINUSE`, and an `error` event without a listener crashes the adapter (2.0.3/2.0.4).
+- Inside a table row `${data.…}` in `jsonData` is the **row**, the instance config is `${globalData.…}`. The port can arrive as a string (also in `this.config.port` of old installations), so it always goes through `toPort()` before `+ 1`.
 
 ## Release flow
 
