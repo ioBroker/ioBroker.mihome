@@ -18,6 +18,7 @@ npm run lint                              # eslint (@iobroker/eslint-config, fla
 npx eslint -c eslint.config.mjs --fix src # autofix + prettier formatting
 
 npm run test:package                      # validates package.json / io-package.json / admin JSON (fast)
+npm run test:unit                         # Hub and adapter against a fake gateway, no js-controller needed (build first)
 npm run test:integration                  # starts a real js-controller + adapter + the gateway simulator
 npm run translate                         # translate-adapter -b admin/i18n/en.json
 npm run release-patch                     # @alcalzone/release-script, moves README changelog into io-package news
@@ -40,6 +41,7 @@ There is deliberately **no `prepare` script** — `npm ci`/`npm install` does no
 | `src/lib/adapter-config.d.ts` | augments `ioBroker.AdapterConfig` |
 | `admin/jsonConfig.json` | the configuration dialog |
 | `admin/icons/*.png` | per-device icons, referenced as `/icons/<type>.png` in `common.icon` |
+| `test/lib/fakeNetwork.js` | fake UDP socket and gateways with key check used by the unit tests |
 | `test/lib/gateway.js` | gateway simulator used by the integration test |
 
 `src/lib/adapter-config.d.ts` is hand-maintained and must be kept in sync with `native` in `io-package.json` **and** with `admin/jsonConfig.json` — nothing generates it. All three currently hold exactly: `bind`, `port`, `key`, `keys`, `sids`, `interval`, `heartbeatTimeout`, `restartInterval`, `mmHg`.
@@ -53,6 +55,7 @@ One UDP4 socket bound to `config.port` (9898). On `listening` it joins the multi
 - Gateways with a sid shorter than 12 characters get leading zeros (`msg.sid` fix in `onSocketMessage`).
 - **Protocol 2.0.x** is normalized to 1.0.x on the way in: `params` (list of single-attribute objects) → `data`, `read_rsp`/`write_rsp` → `*_ack`, `discovery_rsp` → `get_id_list_ack` with the sid list as `data`. `protoMajor(ip)` decides, based on the `proto_version` the gateway last reported. On the way out `sendMessage()` does the reverse: `short_id` is dropped, `data.key` is lifted to the top level and `data` becomes `params`.
 - `getKey(ip)` encrypts the **last token** of that gateway with its key (`aes-128-cbc`, fixed IV) — that ciphertext is the `key` field every `write` command needs. Without a token (no heartbeat yet) it returns `null` and writes are rejected by the gateway.
+- Devices send commands with `hub.write(sensor, data, group)`, never with `sendMessage()` directly. The gateway replaces its token every 10 seconds, so a command can be rejected with `Invalid key` although the key is right. `write()` remembers the command until the `write_ack`; on `Invalid key` it asks for the current token (`get_id_list`, `discovery` in 2.0.x) and repeats the command, at most 3 attempts in total. A newer command with the same `group` of the same device supersedes the older one, which is then never repeated. Errors of a command are a `warning`, never an `error`.
 - Events: `message` (every parsed packet, also drives the connection watchdog), `data` (sid, className, values), `device` (new sensor), `browse` (discovery), `debug`, `warning`, `error`. `error` makes the adapter restart the hub, so only real connection failures may use it.
 
 ### Devices: `src/lib/devices.ts` and `src/lib/Sensors/`

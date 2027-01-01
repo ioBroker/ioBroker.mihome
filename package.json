@@ -60,6 +60,7 @@
     "lint": "eslint -c eslint.config.mjs",
     "translate": "translate-adapter -b admin/i18n/en.json",
     "test:package": "mocha test/packageFiles --exit",
+    "test:unit": "mocha test/unit --exit",
     "test:integration": "mocha test/integrationAdapter --exit",
     "test": "npm run test:package",
     "release": "release-script --noPush -y",

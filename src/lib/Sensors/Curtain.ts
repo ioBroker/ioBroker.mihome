@@ -1,6 +1,6 @@
 import { Sensor } from './Sensor';
 import type { Hub } from '../Hub';
-import type { HubCommand, RawData, SensorStates } from '../types';
+import type { RawData, SensorStates } from '../types';
 
 export class Curtain extends Sensor {
     private curtain_level: number | null = null;
@@ -40,7 +40,6 @@ export class Curtain extends Sensor {
         if (attr === 'stop' || attr === 'open' || attr === 'close') {
             data = {
                 status: attr,
-                key: this.hub.getKey(this.ip),
             };
             if (this.hub.protoMajor(this.ip) === '2') {
                 data.curtain_status = attr;
@@ -49,7 +48,6 @@ export class Curtain extends Sensor {
         } else if (attr === 'curtain_level') {
             data = {
                 curtain_level: value?.toString(), // Strange thing, working only if string.
-                key: this.hub.getKey(this.ip),
             };
             if (this.hub.protoMajor(this.ip) === '2') {
                 data.curtain_level = value;
@@ -59,14 +57,7 @@ export class Curtain extends Sensor {
             return;
         }
 
-        const message: HubCommand = {
-            cmd: 'write',
-            model: this.type,
-            sid: this.sid,
-            short_id: 0,
-            data,
-        };
-
-        this.hub.sendMessage(message, this.ip);
+        // all commands move the same curtain, so a newer one always replaces the older one
+        this.hub.write(this, data, 'curtain');
     }
 }
