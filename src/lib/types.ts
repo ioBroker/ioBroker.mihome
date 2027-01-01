@@ -45,6 +45,33 @@ export interface HubCommand {
     key?: RawValue;
 }
 
+/** A `write` command that was sent and can be repeated if the gateway rejects its key */
+export interface PendingWrite {
+    sid: string;
+    ip: string;
+    model: string;
+    /** The values without the key */
+    data: RawData;
+    /** A newer command of the same device and group replaces this one */
+    group: string;
+    /** Token the key of the last attempt was made of */
+    token: string | undefined;
+    /** How often the command was sent */
+    attempts: number;
+    /** Time of the last attempt */
+    sentAt: number;
+    /** A newer command was sent, so this one must not be repeated */
+    superseded: boolean;
+}
+
+/** Rejected commands of one gateway that wait for a fresh token */
+export interface TokenRefresh {
+    writes: PendingWrite[];
+    /** The gateway was already asked for the token */
+    requested: boolean;
+    timer: NodeJS.Timeout | null;
+}
+
 /** Options of the `Hub` class. They come from the adapter configuration. */
 export interface HubOptions {
     port?: number | string;

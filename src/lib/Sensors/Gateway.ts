@@ -1,6 +1,6 @@
 import { Sensor } from './Sensor';
 import type { Hub } from '../Hub';
-import type { HubCommand, HubMessage, RawData, SensorStates } from '../types';
+import type { HubMessage, RawData, SensorStates } from '../types';
 
 export class Gateway extends Sensor {
     public token: string | null = null;
@@ -178,15 +178,6 @@ export class Gateway extends Sensor {
     public override onMessage(message: HubMessage): void {
         if (message.cmd === 'get_id_list_ack') {
             this.initSensors((message.data as string[]) || []);
-        } else if (message.cmd === 'write_ack') {
-            const data = Sensor.asRawData(message.data);
-            if (data?.error) {
-                this.hub.emit('error', data.error as string);
-            }
-            const obj_ = this.getData(data ?? undefined);
-            if (obj_) {
-                this.hub.emit('data', this.sid, this.className, obj_);
-            }
         } else if (message.data) {
             const obj = this.getData(Sensor.asRawData(message.data) ?? undefined);
             if (obj) {
@@ -289,7 +280,8 @@ export class Gateway extends Sensor {
             this.sendWrite({ relay_status: value });
         } else if (attr === 'remove_device') {
             // remove subdevice sid = xxxxxxxx
-            this.sendWrite({ remove_device: value });
+            // every removed device is a command of its own
+            this.sendWrite({ remove_device: value }, `remove_device ${value as string}`);
         } else if (attr === 'join_permission') {
             // add subdevice yes/no
             this.sendWrite({ join_permission: value });
@@ -305,19 +297,8 @@ export class Gateway extends Sensor {
         }
     }
 
-    /** Send a `write` command with the given values and the current key of the gateway */
-    private sendWrite(data: RawData): void {
-        const message: HubCommand = {
-            cmd: 'write',
-            model: this.type,
-            sid: this.sid,
-            short_id: 0,
-            data: {
-                ...data,
-                key: this.hub.getKey(this.ip),
-            },
-        };
-
-        this.hub.sendMessage(message, this.ip);
+    /** Send a `write` command. By default, a newer command with the same first value replaces an older one. */
+    private sendWrite(data: RawData, group = Object.keys(data)[0]): void {
+        this.hub.write(this, data, group);
     }
 }

@@ -158,6 +158,10 @@ The following list does not claim to be complete:
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@sadam6752-tech) A command that the gateway rejects with `Invalid key` no longer interrupts the connection to all gateways for 30 seconds: it is repeated up to two times with a fresh token (#191)
+* (@sadam6752-tech) Errors of a command are logged with the gateway and the device, also for plugs, relays, wall switches and curtains
+
 ### 2.0.5 (2026-12-15)
 * (@GermanBluefox) Fixed issues reported by the repository checker: admin >= 7.6.20 is required now
 * (@GermanBluefox) Added state 'unreachable' with role 'indicator.maintenance.unreach' for gateways (#314)

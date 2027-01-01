@@ -83,6 +83,20 @@ tests.integration(path.join(__dirname, '..'), {
                 }
             });
 
+            it('must keep the connection if the gateway rejects a command', async function () {
+                this.timeout(60000);
+                const harness = getHarness();
+                const gateway = { model: 'gateway', sid: '81726387164871', short_id: 0 };
+                const id = 'mihome.0.devices.gateway_81726387164871.rgb';
+
+                gw.send({ cmd: 'write_ack', ...gateway, data: '{"error":"Invalid key"}' }, gw.adapter, true);
+                await delay(500);
+                gw.send({ cmd: 'report', ...gateway, data: { rgb: 0x64ff0000 } }, gw.adapter, true);
+
+                // a restart of the connection takes 30 seconds
+                await waitForState(harness, id, '#FF0000', 5000);
+            });
+
             it('must detect that the gateway is gone', async function () {
                 this.timeout(120000);
                 const harness = getHarness();

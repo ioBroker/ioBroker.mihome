@@ -1,6 +1,6 @@
 import { Sensor } from './Sensor';
 import type { Hub } from '../Hub';
-import type { HubCommand, RawData, SensorStates } from '../types';
+import type { RawData, SensorStates } from '../types';
 
 export class WallWiredSwitch extends Sensor {
     private channel_0: boolean | null = null;
@@ -34,19 +34,6 @@ export class WallWiredSwitch extends Sensor {
             return;
         }
 
-        const data: RawData = {
-            key: this.hub.getKey(this.ip),
-        };
-        data[attr] = value ? 'on' : 'off';
-
-        const message: HubCommand = {
-            cmd: 'write',
-            model: this.type,
-            sid: this.sid,
-            short_id: 0,
-            data,
-        };
-
-        this.hub.sendMessage(message, this.ip);
+        this.hub.write(this, { [attr]: value ? 'on' : 'off' }, attr);
     }
 }

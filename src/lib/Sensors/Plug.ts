@@ -1,6 +1,6 @@
 import { Sensor } from './Sensor';
 import type { Hub } from '../Hub';
-import type { HubCommand, RawData, SensorStates } from '../types';
+import type { RawData, SensorStates } from '../types';
 
 // {"cmd":"report","model":"plug","sid":"dfdfd","short_id":52239,"data":{"status":"on"}}
 // {"cmd":"report","model":"plug","sid":"dfdfdf","short_id":52239,"data":{"status":"off"}}
@@ -54,17 +54,6 @@ export class Plug extends Sensor {
             return;
         }
 
-        const message: HubCommand = {
-            cmd: 'write',
-            model: this.type,
-            sid: this.sid,
-            short_id: 0,
-            data: {
-                channel_0: value ? 'on' : 'off',
-                key: this.hub.getKey(this.ip),
-            },
-        };
-
-        this.hub.sendMessage(message, this.ip);
+        this.hub.write(this, { channel_0: value ? 'on' : 'off' }, 'channel_0');
     }
 }
